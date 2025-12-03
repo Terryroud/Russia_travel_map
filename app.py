@@ -52,8 +52,7 @@ def toggle_visit():
         action = "added"
     
     save_data(data)
-    
-    # Рассчитываем статистику
+
     visited_count = len(data["visited_regions"])
     percentage = round((visited_count / data["total_regions"]) * 100, 1)
     
