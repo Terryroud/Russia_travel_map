@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карта путешествий по России</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-map-marked-alt"></i> Карта моих путешествий по России</h1>
+            <p>Отмечайте регионы, в которых вы побывали. Данные сохраняются автоматически.</p>
+        </div>
+
+        <div class="map-container">
+            <div id="russia-map">
+                <!-- SVG карта будет вставлена здесь -->
+                {% include 'russia_map.svg' %}
+            </div>
+            <div class="zoom-controls">
+                <button class="zoom-btn" id="zoom-in">+</button>
+                <button class="zoom-btn" id="zoom-out">-</button>
+                <button class="reset-view-btn" id="reset-view" title="Сбросить вид">↺</button>
+            </div>
+            <div class="current-zoom" id="current-zoom">100%</div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stats-card">
+                <h2><i class="fas fa-chart-bar"></i> Статистика</h2>
+                <div class="stat-item">
+                    <span>Посещено регионов:</span>
+                    <span class="stat-value" id="visited-count">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>Всего регионов:</span>
+                    <span class="stat-value">83</span>
+                </div>
+                <div class="stat-item">
+                    <span>Процент посещения:</span>
+                    <span class="stat-value" id="percentage">0%</span>
+                </div>
+                <div class="stat-item">
+                    <span>Осталось посетить:</span>
+                    <span class="stat-value" id="remaining">83</span>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="stats-card">
+                <h2><i class="fas fa-check-circle"></i> Посещенные регионы</h2>
+                <div class="visited-list">
+                    <ul id="visited-list">
+                        <!-- Список будет заполняться JavaScript -->
+                    </ul>
+                </div>
+            </div>
+
+            <div class="stats-card">
+                <h2><i class="fas fa-bullseye"></i> Цели</h2>
+                <div class="stat-item">
+                    <span>Покорить всю Россию:</span>
+                    <span class="stat-value" id="goal-progress">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="goal-progress-fill" style="background: linear-gradient(90deg, #9b59b6, #8e44ad);"></div>
+                </div>
+                <p style="margin-top: 10px; font-size: 0.9em; color: #7f8c8d;">
+                    <i class="fas fa-info-circle"></i> Посетите все 83 региона!
+                </p>
+            </div>
+
+            <div class="controls">
+                <button id="reset-btn">
+                    <i class="fas fa-redo"></i> Сбросить всё
+                </button>
+                <button class="save-btn" onclick="location.reload()">
+                    <i class="fas fa-sync"></i> Обновить
+                </button>
+            </div>
+
+            <div class="footer">
+                <p><i class="fas fa-info-circle"></i> Кликайте по регионам, чтобы отметить их как посещенные</p>
+                <p>Данные сохраняются локально на вашем устройстве</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Данные для названий регионов
+        window.regionNames = {
+            "01": "Республика Адыгея", "02": "Республика Башкортостан", "03": "Республика Бурятия",
+            "04": "Республика Алтай", "05": "Республика Дагестан", "06": "Республика Ингушетия",
+            "07": "Кабардино-Балкария", "08": "Республика Калмыкия", "09": "Карачаево-Черкесия",
+            "10": "Республика Карелия", "11": "Республика Коми", "12": "Республика Крым",
+            "13": "Республика Марий Эл", "14": "Республика Мордовия", "15": "Республика Саха (Якутия)",
+            "16": "Республика Северная Осетия", "17": "Республика Татарстан", "18": "Республика Тыва",
+            "19": "Республика Удмуртия", "20": "Республика Хакасия", "21": "Чеченская Республика",
+            "22": "Чувашская Республика", "23": "Алтайский край", "24": "Забайкальский край",
+            "25": "Камчатский край", "26": "Краснодарский край", "27": "Красноярский край",
+            "28": "Пермский край", "29": "Приморский край", "30": "Ставропольский край",
+            "31": "Хабаровский край", "32": "Амурская область", "33": "Архангельская область",
+            "34": "Астраханская область", "35": "Белгородская область", "36": "Брянская область",
+            "37": "Владимирская область", "38": "Волгоградская область", "39": "Вологодская область",
+            "40": "Воронежская область", "41": "Ивановская область", "42": "Иркутская область",
+            "43": "Калининградская область", "44": "Калужская область", "45": "Кемеровская область",
+            "46": "Кировская область", "47": "Костромская область", "48": "Курганская область",
+            "49": "Курская область", "50": "Ленинградская область", "51": "Липецкая область",
+            "52": "Магаданская область", "53": "Московская область", "54": "Мурманская область",
+            "55": "Нижегородская область", "56": "Новгородская область", "57": "Новосибирская область",
+            "58": "Омская область", "59": "Оренбургская область", "60": "Орловская область",
+            "61": "Пензенская область", "62": "Псковская область", "63": "Ростовская область",
+            "64": "Рязанская область", "65": "Самарская область", "66": "Саратовская область",
+            "67": "Сахалинская область", "68": "Свердловская область", "69": "Смоленская область",
+            "70": "Тамбовская область", "71": "Тверская область", "72": "Томская область",
+            "73": "Тульская область", "74": "Тюменская область", "75": "Ульяновская область",
+            "76": "Челябинская область", "77": "Ярославская область", "78": "Москва",
+            "79": "Санкт-Петербург", "80": "Севастополь", "81": "Еврейская АО",
+            "82": "Ненецкий АО", "83": "Ханты-Мансийский АО", "84": "Чукотский АО",
+            "85": "Ямало-Ненецкий АО"
+        };
+    </script>
+</body>
+</html>

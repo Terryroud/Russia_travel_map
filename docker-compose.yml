@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  russia-travel-map:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data.json:/app/data.json
+      - ./app_data:/app_data
+    environment:
+      - FLASK_ENV=production
+      - DATA_FILE=/app_data/data.json
+    restart: unless-stopped
