@@ -478,4 +478,4 @@ temp/
 *.flv
 
 data.json
-.venv
+app_data/data.json
